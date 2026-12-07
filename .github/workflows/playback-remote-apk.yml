@@ -65,6 +65,7 @@ jobs:
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v4
+          retention-days: 3
         with:
           name: playback-remote-apk
           path: android/playback-remote/app/build/outputs/apk/release/app-release.apk
