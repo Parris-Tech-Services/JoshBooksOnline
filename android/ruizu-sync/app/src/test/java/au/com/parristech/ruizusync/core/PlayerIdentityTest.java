@@ -11,10 +11,10 @@ import static org.junit.Assert.*;
 public final class PlayerIdentityTest {
 
     @Test public void markerRoundTripsExactly() {
-        PlayerIdentity created = PlayerIdentity.create("  Sylvie's   RUIZU ", 1795161069542L);
+        PlayerIdentity created = PlayerIdentity.create("  Robin's   RUIZU ", 1795161069542L);
         assertNotNull(created.id);
         assertFalse(created.id.isEmpty());
-        assertEquals("Sylvie's RUIZU", created.name);
+        assertEquals("Robin's RUIZU", created.name);
         assertEquals(1795161069542L, created.firstSeenMs);
 
         PlayerIdentity parsed = PlayerIdentity.parse(created.toJson());
@@ -97,11 +97,11 @@ public final class PlayerIdentityTest {
     }
 
     @Test public void unicodeNameSurvivesRoundTrip() {
-        PlayerIdentity identity = PlayerIdentity.of("unicode-id", "RUIZU — Sylvie's 🎵", 5L);
+        PlayerIdentity identity = PlayerIdentity.of("unicode-id", "RUIZU — Robin's 🎵", 5L);
         assertNotNull(identity);
         PlayerIdentity parsed = PlayerIdentity.parse(identity.toJson());
         assertNotNull(parsed);
-        assertEquals("RUIZU — Sylvie's 🎵", parsed.name);
+        assertEquals("RUIZU — Robin's 🎵", parsed.name);
     }
 
     @Test public void missingOptionalFieldsFallBackHonestly() {

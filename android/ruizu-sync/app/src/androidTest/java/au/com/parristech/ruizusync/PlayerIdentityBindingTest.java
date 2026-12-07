@@ -177,17 +177,17 @@ public final class PlayerIdentityBindingTest {
         assertNotNull(josh.deviceId());
         PlayerFolderStore.remember(context, player, "Josh's RUIZU", josh.deviceId());
 
-        // Now Sylvie's player is attached to the same volume id: same path, different marker.
-        PlayerIdentity sylvie = PlayerIdentity.of("33333333-3333-3333-3333-333333333333",
-                "Sylvie's RUIZU", 5L);
-        assertNotNull(sylvie);
-        attachPlayerWithIdentity(player, sylvie);
+        // Now Robin's player is attached to the same volume id: same path, different marker.
+        PlayerIdentity robin = PlayerIdentity.of("33333333-3333-3333-3333-333333333333",
+                "Robin's RUIZU", 5L);
+        assertNotNull(robin);
+        attachPlayerWithIdentity(player, robin);
 
         PlayerFolderStore.Restore restore = PlayerFolderStore.evaluateRestore(context, VOLUME);
         assertNotNull(restore);
         assertEquals(PlayerBinding.Restore.REFUSE_DIFFERENT_DEVICE, restore.decision);
         assertFalse(PlayerBinding.allowsAutomaticReuse(restore.decision));
-        assertEquals("Sylvie's RUIZU", restore.connectedDeviceName);
+        assertEquals("Robin's RUIZU", restore.connectedDeviceName);
         assertEquals(josh.deviceId(), restore.storedDeviceId);
         assertEquals("Josh's RUIZU", restore.storedLabel);
     }
@@ -198,21 +198,21 @@ public final class PlayerIdentityBindingTest {
         assertNotNull(josh.deviceId());
         PlayerFolderStore.remember(context, joshTree, "Josh's RUIZU", josh.deviceId());
 
-        Uri sylvieTree = newTree("Sylvie");
-        PlayerMarkerStore.Reading sylvie = PlayerMarkerStore.ensure(context, sylvieTree, "Sylvie's RUIZU");
-        assertNotNull(sylvie.deviceId());
-        PlayerFolderStore.remember(context, sylvieTree, "Sylvie's RUIZU", sylvie.deviceId());
+        Uri robinTree = newTree("Robin");
+        PlayerMarkerStore.Reading robin = PlayerMarkerStore.ensure(context, robinTree, "Robin's RUIZU");
+        assertNotNull(robin.deviceId());
+        PlayerFolderStore.remember(context, robinTree, "Robin's RUIZU", robin.deviceId());
 
-        // The volume entry now names Sylvie's folder, and Sylvie's unit is attached.
-        PlayerFolderStore.Restore sylvieRestore = PlayerFolderStore.evaluateRestore(context, VOLUME);
-        assertNotNull(sylvieRestore);
-        assertEquals(PlayerBinding.Restore.MATCH, sylvieRestore.decision);
-        assertEquals(sylvie.deviceId(), sylvieRestore.connectedDeviceId);
-        assertEquals(sylvieTree.toString(), sylvieRestore.treeUri.toString());
+        // The volume entry now names Robin's folder, and Robin's unit is attached.
+        PlayerFolderStore.Restore robinRestore = PlayerFolderStore.evaluateRestore(context, VOLUME);
+        assertNotNull(robinRestore);
+        assertEquals(PlayerBinding.Restore.MATCH, robinRestore.decision);
+        assertEquals(robin.deviceId(), robinRestore.connectedDeviceId);
+        assertEquals(robinTree.toString(), robinRestore.treeUri.toString());
 
         // Now Josh's unit is attached at the same volume id. Its own entry still exists, so it is
-        // recognised and its own folder is used rather than the volume entry belonging to Sylvie.
-        attachPlayerWithIdentity(sylvieTree, josh.identity);
+        // recognised and its own folder is used rather than the volume entry belonging to Robin.
+        attachPlayerWithIdentity(robinTree, josh.identity);
         PlayerFolderStore.Restore joshRestore = PlayerFolderStore.evaluateRestore(context, VOLUME);
         assertNotNull(joshRestore);
         assertEquals(PlayerBinding.Restore.MATCH, joshRestore.decision);

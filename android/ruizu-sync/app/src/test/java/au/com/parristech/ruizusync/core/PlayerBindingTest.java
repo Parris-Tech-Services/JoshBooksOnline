@@ -16,12 +16,12 @@ import static org.junit.Assert.*;
 public final class PlayerBindingTest {
 
     private static final String VOLUME = "0000-006F";
-    private static final String SYLVIE = "11111111-1111-1111-1111-111111111111";
+    private static final String ROBIN = "11111111-1111-1111-1111-111111111111";
     private static final String JOSH = "22222222-2222-2222-2222-222222222222";
 
     @Test public void deviceIdKeyWinsOverVolume() {
-        assertEquals("device:" + SYLVIE, PlayerBinding.storeKey(SYLVIE, VOLUME));
-        assertTrue(PlayerBinding.isDeviceKey(PlayerBinding.storeKey(SYLVIE, VOLUME)));
+        assertEquals("device:" + ROBIN, PlayerBinding.storeKey(ROBIN, VOLUME));
+        assertTrue(PlayerBinding.isDeviceKey(PlayerBinding.storeKey(ROBIN, VOLUME)));
     }
 
     @Test public void volumeKeyIsTheFallbackForAnUnidentifiedPlayer() {
@@ -36,24 +36,24 @@ public final class PlayerBindingTest {
     }
 
     @Test public void sameDeviceRestoresTheRememberedFolder() {
-        assertEquals(Restore.MATCH, PlayerBinding.decide(false, SYLVIE, SYLVIE));
+        assertEquals(Restore.MATCH, PlayerBinding.decide(false, ROBIN, ROBIN));
         assertTrue(PlayerBinding.allowsAutomaticReuse(Restore.MATCH));
     }
 
     @Test public void differentDeviceIsRefused() {
-        // The whole defect: Josh's unit on Sylvie's volume must not inherit Sylvie's folder.
-        assertEquals(Restore.REFUSE_DIFFERENT_DEVICE, PlayerBinding.decide(false, SYLVIE, JOSH));
+        // The whole defect: Josh's unit on Robin's volume must not inherit Robin's folder.
+        assertEquals(Restore.REFUSE_DIFFERENT_DEVICE, PlayerBinding.decide(false, ROBIN, JOSH));
         assertFalse(PlayerBinding.allowsAutomaticReuse(Restore.REFUSE_DIFFERENT_DEVICE));
     }
 
     @Test public void identifiedPlayerWithItsOwnEntryRestoresEvenWhenTheVolumeEntryDiffers() {
-        assertEquals(Restore.MATCH, PlayerBinding.decide(true, JOSH, SYLVIE));
+        assertEquals(Restore.MATCH, PlayerBinding.decide(true, JOSH, ROBIN));
         assertTrue(PlayerBinding.allowsAutomaticReuse(Restore.MATCH));
     }
 
     @Test public void recordedIdentityWithNoReadableMarkerIsRefused() {
-        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(false, SYLVIE, null));
-        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(false, SYLVIE, "  "));
+        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(false, ROBIN, null));
+        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(false, ROBIN, "  "));
         assertFalse(PlayerBinding.allowsAutomaticReuse(Restore.REFUSE_UNVERIFIED));
     }
 
@@ -74,10 +74,10 @@ public final class PlayerBindingTest {
         // An "own entry" can only exist for an identified player; without an id it must not
         // short-circuit the checks.
         assertEquals(Restore.LEGACY, PlayerBinding.decide(true, null, null));
-        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(true, SYLVIE, null));
+        assertEquals(Restore.REFUSE_UNVERIFIED, PlayerBinding.decide(true, ROBIN, null));
     }
 
     @Test public void idsAreComparedAfterTrimming() {
-        assertEquals(Restore.MATCH, PlayerBinding.decide(false, " " + SYLVIE + " ", SYLVIE));
+        assertEquals(Restore.MATCH, PlayerBinding.decide(false, " " + ROBIN + " ", ROBIN));
     }
 }
