@@ -11,6 +11,7 @@ import YouTubeAudiobookEditor from '@/components/YouTubeAudiobookEditor';
 import EbookAudioLinks from '@/components/EbookAudioLinks';
 import { ONLINE_EBOOKS } from '@/lib/onlineEbooks';
 import { MOVIES } from '@/lib/movies';
+import DriveMediaBrowser from '@/components/DriveMediaBrowser';
 import { PODCASTS } from '@/lib/podcasts';
 import { findYoutubeMatches } from '@/lib/youtubeCatalog';
 import { useCollections } from '@/lib/useCollections';
@@ -516,7 +517,7 @@ export default function LibraryPage() {
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [showHidden, setShowHidden] = useState(false);
-  const [tab, setTab] = useState<'ebooks' | 'audiobooks' | 'movies' | 'podcasts'>('ebooks');
+  const [tab, setTab] = useState<'ebooks' | 'audiobooks' | 'movies' | 'podcasts' | 'music'>('ebooks');
   const [ebookSource, setEbookSource] = useState<'drive' | 'online'>('drive');
   const collectionsApi = useCollections();
   const smartFoldersApi = useSmartFolders();
@@ -580,7 +581,7 @@ export default function LibraryPage() {
     if (storedDir === 'asc' || storedDir === 'desc') setSortDir(storedDir);
 
     const storedTab = window.localStorage.getItem('joshbooks-tab');
-    if (storedTab === 'ebooks' || storedTab === 'audiobooks' || storedTab === 'movies') setTab(storedTab);
+    if (storedTab === 'ebooks' || storedTab === 'audiobooks' || storedTab === 'movies' || storedTab === 'music' || storedTab === 'podcasts') setTab(storedTab);
     const storedAudioSortField = window.localStorage.getItem('joshbooks-audio-sort-field') as AudioSortField | null;
     const storedAudioSortDir = window.localStorage.getItem('joshbooks-audio-sort-dir') as SortDir | null;
     if (storedAudioSortField) setAudioSortField(storedAudioSortField);
@@ -1778,7 +1779,7 @@ export default function LibraryPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search everything — ebooks, audiobooks, movies… (press / to focus)"
+              placeholder={tab === 'music' ? 'Filter the current music folder (press / to focus)' : 'Search everything — ebooks, audiobooks, movies… (press / to focus)'}
               className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 pr-10 text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
             />
             {search && (
@@ -1793,7 +1794,7 @@ export default function LibraryPage() {
             )}
           </div>
 
-          <div className={`mt-4 flex items-center gap-2 ${search.trim() ? 'opacity-40 pointer-events-none' : ''}`}>
+          <div className={`mt-4 flex flex-wrap items-center gap-2 ${search.trim() && tab !== 'music' ? 'opacity-40 pointer-events-none' : ''}`}>
             <button
               type="button"
               onClick={() => setTab('ebooks')}
@@ -1811,6 +1812,13 @@ export default function LibraryPage() {
 
             <button
               type="button"
+              onClick={() => { setSearch(''); setTab('music'); }}
+              className={`rounded-full px-5 py-2 text-sm font-semibold transition ${tab === 'music' ? 'bg-slate-200 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`}
+            >
+              🎵 Music
+            </button>
+            <button
+              type="button"
               onClick={() => setTab('movies')}
               className={`rounded-full px-5 py-2 text-sm font-semibold transition ${tab === 'movies' ? 'bg-slate-200 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`}
             >
@@ -1824,7 +1832,7 @@ export default function LibraryPage() {
               🎙️ Podcasts<span className="ml-1.5 rounded-full bg-black/15 px-1.5 py-0.5 text-xs font-normal">{PODCASTS.length}</span>
             </button>
 
-            <div className={`ml-auto items-center gap-2 ${tab === 'movies' || tab === 'podcasts' ? 'hidden' : 'flex'}`}>
+            <div className={`ml-auto items-center gap-2 ${tab === 'movies' || tab === 'podcasts' || tab === 'music' ? 'hidden' : 'flex'}`}>
               <button
                 type="button"
                 onClick={() => {
@@ -2322,7 +2330,7 @@ export default function LibraryPage() {
         )}
 
         {/* ── Unified search results ── shown instead of tab content when a query is active */}
-        {search.trim() && tab !== 'podcasts' && (
+        {search.trim() && tab !== 'podcasts' && tab !== 'music' && (
           <section className="space-y-3">
             {unifiedResults.length === 0 ? (
               <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-10 text-center text-slate-400">
@@ -2485,6 +2493,9 @@ export default function LibraryPage() {
             ))}
           </section>
         )}
+
+        {tab === 'music' && <DriveMediaBrowser kind="music" query={search} />}
+        {tab === 'movies' && <DriveMediaBrowser kind="movies" query={search} />}
 
         {!search.trim() && tab === 'movies' && (
           filteredMovies.length === 0 ? (
